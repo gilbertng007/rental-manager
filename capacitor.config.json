@@ -1,0 +1,29 @@
+{
+  "appId": "com.rental.manager",
+  "appName": "收租管理系统",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "plugins": {
+    "Filesystem": {
+      "androidPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    }
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#ffffff"
+  },
+  "ios": {
+    "backgroundColor": "#ffffff",
+    "contentInset": "always",
+    "preferredContentMode": "mobile",
+    "minVersion": "15.0",
+    "limitsNavigationsToAppBoundDomains": true
+  },
+  "server": {
+    "androidScheme": "http",
+    "iosScheme": "capacitor"
+  }
+}

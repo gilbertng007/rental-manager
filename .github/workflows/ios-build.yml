@@ -1,0 +1,115 @@
+name: 构建 iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: '构建类型'
+        required: true
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+    name: 构建 iOS IPA (iPhone 13+)
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 设置 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: 安装依赖
+        run: npm install
+
+      - name: 构建前端
+        run: npx vite build
+
+      - name: 同步 Capacitor iOS
+        run: npx cap sync ios
+
+      - name: 列出可用的 Xcode
+        run: |
+          echo "=== 可用 Xcode ==="
+          ls /Applications/ | grep Xcode || true
+          xcodebuild -version
+          echo "=== 可用模拟器 ==="
+          xcrun simctl list devices available | head -20 || true
+
+      - name: 构建 iOS App (免签名)
+        run: |
+          cd ios/App
+          xcodebuild build \
+            -project App.xcodeproj \
+            -scheme App \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath ../build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            ONLY_ACTIVE_ARCH=NO \
+            VALIDATE_WORKSPACE=NO
+
+      - name: 生成免签名 IPA
+        run: |
+          echo "=== 查找 .app ==="
+          find ios/build -name "*.app" -type d 2>/dev/null
+
+          APP_PATH=$(find ios/build -name "*.app" -type d -path "*/Release-iphoneos/*" | head -1)
+          if [ -z "$APP_PATH" ]; then
+            APP_PATH=$(find ios/build -name "*.app" -type d | head -1)
+          fi
+
+          if [ -z "$APP_PATH" ]; then
+            echo "错误: 未找到 .app 文件"
+            exit 1
+          fi
+
+          APP_NAME=$(basename "$APP_PATH" .app)
+          echo "找到 App: $APP_PATH"
+          echo "App 名称: $APP_NAME"
+
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r "${APP_NAME}.ipa" Payload/
+          rm -rf Payload
+
+          echo "=== IPA 信息 ==="
+          ls -lh "${APP_NAME}.ipa"
+
+          # 复制到工作区根目录方便上传
+          cp "${APP_NAME}.ipa" ../..
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: 收租管理系统-iOS
+          path: "*.ipa"
+          retention-days: 30
+          compression-level: 0
+
+      - name: 构建摘要
+        run: |
+          echo "======================================"
+          echo "  收租管理系统 iOS IPA 构建完成"
+          echo "======================================"
+          echo ""
+          echo "安装方式："
+          echo "  1. AltStore / SideStore 侧载（免费）"
+          echo "  2. Apple Configurator 2 安装到注册设备"
+          echo "  3. 如需正式分发，需要 Apple Developer 账号签名"
+          echo ""
+          echo "最低系统要求：iOS 15.0"
+          echo "支持设备：iPhone 13 及以上"

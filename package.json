@@ -1,0 +1,93 @@
+{
+  "name": "rental-manager",
+  "version": "1.0.0",
+  "description": "收租管理系统 - 房间、租客、租金、水电费、家具管理",
+  "author": "Rental Manager",
+  "private": true,
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"node server/index.js\" \"vite\"",
+    "dev:server": "node server/index.js",
+    "dev:client": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "electron:dev": "vite build && electron .",
+    "electron:build": "vite build && electron-builder",
+    "electron:build:portable": "vite build && electron-builder --win portable",
+    "electron:build:installer": "vite build && electron-builder --win nsis",
+    "android:build": "vite build && npx cap sync && cd android && gradlew.bat assembleDebug",
+    "android:sync": "vite build && npx cap sync",
+    "android:open": "npx cap open android",
+    "ios:sync": "vite build && npx cap sync ios",
+    "ios:open": "npx cap open ios"
+  },
+  "build": {
+    "appId": "com.rental.manager",
+    "productName": "收租管理系统",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "server/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": null
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "收租管理系统",
+      "installerLanguages": [
+        "zh_CN"
+      ],
+      "language": "2052"
+    },
+    "portable": {
+      "artifactName": "收租管理系统_${version}_便携版.exe"
+    }
+  },
+  "dependencies": {
+    "@ant-design/charts": "^2.2.6",
+    "@ant-design/icons": "^5.6.1",
+    "antd": "^5.24.0",
+    "cors": "^2.8.5",
+    "dayjs": "^1.11.13",
+    "express": "^4.21.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "sql.js": "^1.14.1"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.3.4",
+    "@capacitor/cli": "^8.3.4",
+    "@capacitor/core": "^8.3.4",
+    "@capacitor/filesystem": "^8.1.2",
+    "@capacitor/ios": "^8.3.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^42.1.0",
+    "electron-builder": "^26.8.1",
+    "vite": "^6.0.7"
+  }
+}
